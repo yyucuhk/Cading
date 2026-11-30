@@ -3,7 +3,7 @@
   "source_gds_sha256": "17fc0ade4016c57f51874e486d0b319241d6c507fed9511c9765a1084503bb3c",
   "source_device_copied_for_far_assemblies": "D1_SINGLE_L15000_W1620_2T",
   "gds": "gds/2611_straight_coupler_A-L_L200-2T-T40-80_L15000-1T-W1590-1610.gds",
-  "gds_sha256": "830cffcc05ff55a04bbc86c90a122149c7bb32af1fc2cbaba8e471270208ca0c",
+  "gds_sha256": "73700a0f9fb00b1394806b977bee7b35235408f567c7b1f2c7f3921a982faddf",
   "top_cell": "STRAIGHT_COUPLER_ADIABATIC_TAPER_SWEEP",
   "device_count": 35,
   "parameters": {
@@ -172,6 +172,8 @@
     "layer14_margin_um": 1.0,
     "layer14_start_offset_um": 0.0,
     "layer14_linear_start_before_mid_um": 3.153,
+    "layer14_waveguide_margin_um": 1.0,
+    "layer14_waveguide_overlap_um": 0.5,
     "tick": {
       "layer": [
         15,
@@ -206,7 +208,7 @@
     },
     "far_assembly_shift_um": "l10_taper_length - 80 per end",
     "row_pitch_um": 300.0,
-    "row_right_edge_x_um": 12015.653,
+    "row_right_edge_x_um": 12016.653,
     "ebl_write_fields": {
       "field_size_um": 300.0,
       "field_overlap_um": 10.0,
@@ -220,7 +222,7 @@
         0
       ],
       "mask_shift_um": [
-        273.5,
+        274.5,
         133.0
       ],
       "layer15_field_count": 953,
@@ -235,7 +237,7 @@
           "taper_zones_with_stitch": 1,
           "label_zones_with_stitch": 1,
           "mask_shift_um": [
-            273.5,
+            274.5,
             133.0
           ]
         },
@@ -244,16 +246,16 @@
           "taper_zones_with_stitch": 1,
           "label_zones_with_stitch": 1,
           "mask_shift_um": [
-            273.5,
+            274.5,
             133.0
           ]
         }
       }
     },
     "frame_bounds_um": [
-      -7126.5,
+      -7125.5,
       -1294.75,
-      12573.5,
+      12574.5,
       5865.25
     ],
     "moved_marker_polygon_count": 24
@@ -1530,7 +1532,7 @@
       "row_align": "right",
       "global_x_extent_um": [
         -6654.347,
-        12015.653
+        12016.653
       ],
       "label_origin_um": [
         -5087.347,
@@ -1585,7 +1587,7 @@
       "row_align": "right",
       "global_x_extent_um": [
         -6654.347,
-        12015.653
+        12016.653
       ],
       "label_origin_um": [
         -5087.347,
@@ -1640,7 +1642,7 @@
       "row_align": "right",
       "global_x_extent_um": [
         -6654.347,
-        12015.653
+        12016.653
       ],
       "label_origin_um": [
         -5087.347,
@@ -1695,7 +1697,7 @@
       "row_align": "right",
       "global_x_extent_um": [
         -6654.347,
-        12015.653
+        12016.653
       ],
       "label_origin_um": [
         -5087.347,
@@ -1750,7 +1752,7 @@
       "row_align": "right",
       "global_x_extent_um": [
         -6654.347,
-        12015.653
+        12016.653
       ],
       "label_origin_um": [
         -5087.347,
@@ -1805,7 +1807,7 @@
       "row_align": "right",
       "global_x_extent_um": [
         -6654.347,
-        12015.653
+        12016.653
       ],
       "label_origin_um": [
         -5087.347,
@@ -1860,7 +1862,7 @@
       "row_align": "right",
       "global_x_extent_um": [
         -6654.347,
-        12015.653
+        12016.653
       ],
       "label_origin_um": [
         -5087.347,
@@ -1915,7 +1917,7 @@
       "row_align": "right",
       "global_x_extent_um": [
         -6654.347,
-        12015.653
+        12016.653
       ],
       "label_origin_um": [
         -5087.347,
@@ -1970,7 +1972,7 @@
       "row_align": "right",
       "global_x_extent_um": [
         -6654.347,
-        12015.653
+        12016.653
       ],
       "label_origin_um": [
         -5087.347,
@@ -2025,7 +2027,7 @@
       "row_align": "right",
       "global_x_extent_um": [
         -6654.347,
-        12015.653
+        12016.653
       ],
       "label_origin_um": [
         -5087.347,
@@ -2080,7 +2082,7 @@
       "row_align": "right",
       "global_x_extent_um": [
         -6654.347,
-        12015.653
+        12016.653
       ],
       "label_origin_um": [
         -5087.347,
@@ -2135,7 +2137,7 @@
       "row_align": "right",
       "global_x_extent_um": [
         -6654.347,
-        12015.653
+        12016.653
       ],
       "label_origin_um": [
         -5087.347,
@@ -2190,7 +2192,7 @@
       "row_align": "right",
       "global_x_extent_um": [
         -6654.347,
-        12015.653
+        12016.653
       ],
       "label_origin_um": [
         -5087.347,
@@ -2245,7 +2247,7 @@
       "row_align": "right",
       "global_x_extent_um": [
         -6654.347,
-        12015.653
+        12016.653
       ],
       "label_origin_um": [
         -5087.347,
@@ -2300,7 +2302,7 @@
       "row_align": "right",
       "global_x_extent_um": [
         -6654.347,
-        12015.653
+        12016.653
       ],
       "label_origin_um": [
         -5087.347,
