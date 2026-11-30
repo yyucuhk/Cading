@@ -6,7 +6,7 @@ length T swept; columns SHORT_COLUMN_PITCH apart, each device kept to two EBL fi
 Long devices: 15 mm with an input taper and a 2 mm plain output, waveguide width swept.
 Tapers (A = quintic smootherstep, L = linear): L10 9 -> 1.2 um over T, then -> 0.2 um over
 50 um; L15 W -> 0.2 um over T, ending at the L10 1.2 um point and the alignment tips.
-L14 also covers the L15 waveguide between the tapers (and the plain output) with L14_WG_MARGIN.
+L14 also covers the L15 waveguide between the tapers (and the plain output), as wide as at the taper start.
 Everything outward of the L10 neck (tether, L2/L14 channels, glue circles, L13 pad) is copied
 from the source device. Labels are on L15. The whole mask is shifted on the EBL field grid.
 One run writes every layout in VARIANTS. Needs only the bundled gdsio_min.py.
@@ -83,8 +83,8 @@ L2_MARGIN = 3.0                               # per side around Layer 10 (source
 L2_START_OFFSET = 2.0                         # Layer 2 starts this far OUTWARD of the L10 entrance
 L14_MARGIN = 1.0                              # per side around Layer 10
 L14_START_OFFSET = 0.0
-L14_WG_MARGIN = 1.0                           # L14 also covers the L15 waveguide between the tapers, per side
-L14_WG_OVERLAP = 0.5                          # ... reaching this far into the taper-region L14
+L14_WG_OVERLAP = 0.5                          # L14 also covers the L15 waveguide between the tapers, as wide as
+                                              # the L14 at the taper start; it reaches this far into that L14
 
 TICK_WIDTH = 0.5                              # Layer-15 alignment tips (ticks)
 TICK_LENGTH = 10.0
@@ -469,8 +469,8 @@ def build_device(name, L, width, mode, far, s_offset=0.0):
     xo = h + OUTPUT_EXTENSION_LENGTH
     right = [(um(xo), lo(0.0)), (um(xo), hi(0.0))]
     cell.polygons.append((15, 0, left + right + left_top))
-    hw = width / 2 + L14_WG_MARGIN                                # L14 over the waveguide and output
-    x0, x1 = -(xe + L14_WG_OVERLAP), xo + L14_WG_MARGIN
+    hw = l10_half(0.0) + L14_MARGIN                               # L14 over the waveguide and output
+    x0, x1 = -(xe + L14_WG_OVERLAP), xo + L14_MARGIN
     cell.polygons.append((14, 0, [(um(x0), um(-hw)), (um(x1), um(-hw)), (um(x1), um(hw)), (um(x0), um(hw))]))
     return cell, build_end(cell, -1, h, width, far)
 
@@ -490,7 +490,7 @@ def build_s_device(name, L, width, mode, far, off):
     top_e = [(um(x - hw * math.sin(a)), um(y + hw * math.cos(a))) for x, y, a, hw in line]
     bot_e = [(um(x + hw * math.sin(a)), um(y - hw * math.cos(a))) for x, y, a, hw in line]
     cell.polygons.append((15, 0, bot_e + list(reversed(top_e))))
-    hw = width / 2 + L14_WG_MARGIN                                # L14 over the waveguide between the tapers
+    hw = l10_half(0.0) + L14_MARGIN                               # L14 over the waveguide between the tapers
     wg = [(-(xe + L14_WG_OVERLAP), 0.0, 0.0)] + sb + [(xe + L14_WG_OVERLAP, off, 0.0)]
     top_w = [(um(x - hw * math.sin(a)), um(y + hw * math.cos(a))) for x, y, a in wg]
     bot_w = [(um(x + hw * math.sin(a)), um(y - hw * math.cos(a))) for x, y, a in wg]
@@ -859,7 +859,7 @@ def main():
         layer2_l10_overlap_um=L2_START_OFFSET,
         layer14_margin_um=L14_MARGIN, layer14_start_offset_um=L14_START_OFFSET,
         layer14_linear_start_before_mid_um=L14_LINEAR_START_BEFORE_MID,
-        layer14_waveguide_margin_um=L14_WG_MARGIN, layer14_waveguide_overlap_um=L14_WG_OVERLAP,
+        layer14_waveguide_width_um=L10_START_WIDTH + 2 * L14_MARGIN, layer14_waveguide_overlap_um=L14_WG_OVERLAP,
         tick=dict(layer=[15, 0], position_from_l10_entrance_um=TICK_POSITION, width_um=TICK_WIDTH, length_um=TICK_LENGTH, gap_to_l10_edge_um=TICK_GAP_TO_L10),
         local_taper_beams=dict(layer=list(BEAM_LAYER), width_um=BEAM_WIDTH,
                                offsets_from_l2_start_um=list(BEAM_OFFSETS_FROM_L2_START),

@@ -3,7 +3,7 @@
   "source_gds_sha256": "17fc0ade4016c57f51874e486d0b319241d6c507fed9511c9765a1084503bb3c",
   "source_device_copied_for_far_assemblies": "D1_SINGLE_L15000_W1620_2T",
   "gds": "gds/2611_straight_coupler_A-L_L200-2T-T40-80_L15000-1T-W1590-1610_pitch500.gds",
-  "gds_sha256": "5dbe484faae7c72734e3a05bf71df20c6c57a23ea816677fd8f8ca340d130fd3",
+  "gds_sha256": "adbb245db72e18d31998190b29b92bbbc46d730efa955c99423d72aa3706e29a",
   "top_cell": "STRAIGHT_COUPLER_ADIABATIC_TAPER_SWEEP",
   "device_count": 30,
   "parameters": {
@@ -139,7 +139,7 @@
     "layer14_margin_um": 1.0,
     "layer14_start_offset_um": 0.0,
     "layer14_linear_start_before_mid_um": 3.153,
-    "layer14_waveguide_margin_um": 1.0,
+    "layer14_waveguide_width_um": 11.0,
     "layer14_waveguide_overlap_um": 0.5,
     "tick": {
       "layer": [
