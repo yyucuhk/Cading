@@ -5,12 +5,11 @@ Rings: widths RING_WIDTHS x gaps RING_GAPS per set (one device per pair), ring r
 (centreline), BUS_WIDTH bus under the ring, a fixed focusing grating coupler at each bus end.
 Sets sit on a SET_PITCH grid. Stack: STACK_WIDTHS, each a 10 mm straight at 45 deg between two
 concentric bends (inner radius >= MIN_BEND_RADIUS), STACK_PITCH apart everywhere, with ~2.5 mm 0 deg
-straights; the output ends at the right chip edge, the input at the dicing line to the ring sets. Labels use the stencil font of the 2611 sweep.
+straights; the output ends at the right chip edge, the input at the dicing line to the ring sets.
+Dies, markers, logos, QR codes and labels follow gds/2607_loss.gds (see the house-style note below).
 Needs only the bundled gdsio_min.py.  Run from the Cading root:
     python 2612_bto_rings_gc_45deg_stack.py
 """
-import importlib.util
-
 import cv2
 import json
 import math
@@ -26,11 +25,9 @@ from gdsio_min import Library, Cell  # noqa: E402
 OUTPUT = ROOT / 'gds' / '2612_bto_rings_gc_45deg_stack.gds'
 
 # layers (layers.py: outline, label, globalmarker, wg)
-OUTLINE, LABEL, MARKER, WG = (0, 0), (1, 0), (2, 0), (10, 0)
+OUTLINE, LABEL, WG = (0, 0), (1, 0), (10, 0)
 
 CHIP = (20000.0, 10000.0)               # um, x by y, centred on the origin
-OUTLINE_WIDTH = 1.0
-MARKER_INSET, MARKER_ARM, MARKER_ARM_WIDTH = 200.0, 150.0, 2.0
 
 # rings
 RING_WIDTHS = (1.5, 2.0, 3.0)
@@ -54,12 +51,22 @@ MIN_BEND_RADIUS = 120.0
 STACK_STRAIGHT_LENGTH = 2500.0          # reference (middle) waveguide: 0 deg input and output straights
 STACK_Y_IN = -3670.0                    # reference input height
 
-LABEL_HEIGHT = 20.0
-
-# coordinate QR codes (as add_coordinate_qrcode in the 2608 BTO scripts: scale 4.5 um, label layer),
-# one centred inside every ring: pattern, set, device index, ring centre on the chip and ring parameters
-QR_PATTERN = '2612BTO'
-QR_MODULE = 4.5
+# 2607_loss house style (gds/2607_loss.gds): every die is a filled rectangle on layer 0, with a
+# calipermarker (arm 100, width 2, on wg) 200 um in from each corner and the cal / mj logos on the
+# label layer; QR codes are 5 um hatched pixels on the label layer with a '__qr__' TEXT (1, 1); the
+# device label is a TEXT on (10, 1). Payload = the 2607 one ('<pattern>\nn=\ns=\nd=\nv=3', ECC H)
+# followed by the position and the ring parameters.
+PATTERN = '2612_bto'
+QR_PIXEL = 5.0
+QR_OFFSET = (300.0, 175.0)              # QR centre from the device origin (bus centre): beside the ring
+RING_DIE = (3000.0, 3000.0)             # one die per ring set, centred on the set
+DIE_MARKER_INSET = 200.0
+LOGO_X = 1250.0                         # cal / mj logos at (LOGO_X, +-LOGO_Y) in a ring die
+LOGO_Y = 350.0
+STACK_QR_XY = (2500.0, 2500.0)
+STYLE_GDS = ROOT / 'gds' / '2607_loss.gds'
+LABEL_TEXT = (10, 1)
+QR_TEXT = (1, 1)
 ARC_STEP = 0.5                          # um, max chord on arcs
 
 DBU = 1000.0
@@ -160,125 +167,144 @@ def stack_line(offset):
     return dense, rc
 
 
-def qr_polygons(payload, cx, cy):
-    """Dark modules of the QR code for `payload` (quiet zone dropped), centred on (cx, cy),
-    merged into one rectangle per horizontal run."""
-    m = cv2.QRCodeEncoder.create().encode(payload)
-    dark = np.argwhere(m == 0)
-    r0, c0 = dark.min(0)
-    n = m.shape[0] - 2 * r0
-    out = []
-    for r in range(n):
-        row = m[r0 + r, c0:c0 + n] == 0
-        c = 0
-        while c < n:
-            if row[c]:
-                e = c
-                while e < n and row[e]:
-                    e += 1
-                x0, x1 = cx + (c - n / 2) * QR_MODULE, cx + (e - n / 2) * QR_MODULE
-                y1, y0 = cy - (r - n / 2) * QR_MODULE, cy - (r + 1 - n / 2) * QR_MODULE
-                out.append([(x0, y0), (x1, y0), (x1, y1), (x0, y1)])
-                c = e
-            else:
-                c += 1
-    return out, n * QR_MODULE
+def rect(cx, cy, w, h):
+    return [(cx - w / 2, cy - h / 2), (cx + w / 2, cy - h / 2), (cx + w / 2, cy + h / 2), (cx - w / 2, cy + h / 2)]
 
 
-def load_font(height):
-    spec = importlib.util.spec_from_file_location('sweep', ROOT / '2611_straight_coupler_taper_sweep.py')
-    sweep = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(sweep)
-    sweep.LABEL_HEIGHT, sweep.LABEL_LINE_WIDTH = height, height / 5     # font strokes are 1/5 of the height
-    sweep.LABEL_GAP = height / 10
-    glyphs = sweep.extract_glyphs(Library.read(str(sweep.SOURCE_GDS)))
-    return lambda text, x, y: sweep.label_polygons(text, glyphs, x, y)
+def ref(name, x=0.0, y=0.0):
+    return dict(name=name, xy=(um(x), um(y)), angle=0, mag=1.0, reflect=False)
+
+
+def qr_modules(text):
+    """Module matrix (True = dark) of `text`, ECC H as in the 2607 codes, quiet zone dropped."""
+    p = cv2.QRCodeEncoder.Params()
+    p.correction_level = cv2.QRCodeEncoder_CORRECT_LEVEL_H
+    m = cv2.QRCodeEncoder.create(p).encode(text) == 0
+    r = np.argwhere(m).min(0)[0]
+    return m[r:m.shape[0] - r, r:m.shape[0] - r]
+
+
+def qr_payload(n, extra):
+    d = 0
+    while True:
+        text = '%s\nn=%d\ns=%g\nd=%d\nv=3\n%s' % (PATTERN, n, QR_PIXEL, d, extra)
+        size = len(qr_modules(text))
+        if size == d:
+            return text, size
+        d = size
+
+
+def qr_cell(lib, n, extra):
+    """2607-style QR cell: a hatched pixel per dark module, centred on the cell origin."""
+    text, d = qr_payload(n, extra)
+    c = Cell('qrcode_%s_n%d_s5_d%d_v3' % (PATTERN, n, d))
+    c.texts.append((QR_TEXT[0], QR_TEXT[1], (0, 0), '__qr__\n' + text, 1.0))
+    m = qr_modules(text)
+    for r, k in np.argwhere(m):
+        c.refs.append(ref('pixel_S5_Llabel_PThatch', (k - (d - 1) / 2) * QR_PIXEL, ((d - 1) / 2 - r) * QR_PIXEL))
+    lib.add(c)
+    return c.name, text, d * QR_PIXEL
+
+
+def style_cells(lib):
+    """Pixel, calipermarker and logo cells copied from the 2607_loss layout."""
+    src = Library.read(str(STYLE_GDS))
+    names = ['pixel_S5_Llabel_PThatch', 'get_cal_W100_Llabel', 'get_mj_W150_Llabel',
+             'calipermarker_AL100_AW2_NNNone_Lwg_LNone']
+    names += sorted({r['name'] for r in src.cells[names[-1]].refs})
+    for n in names:
+        c = Cell(n)
+        c.polygons, c.texts = list(src.cells[n].polygons), list(src.cells[n].texts)
+        c.refs = [dict(r) for r in src.cells[n].refs]
+        lib.add(c)
+
+
+def die(lib, name, x0, y0, x1, y1):
+    """Filled outline on layer 0 and a calipermarker DIE_MARKER_INSET in from each corner."""
+    c = Cell(name)
+    c.polygons.append((OUTLINE[0], OUTLINE[1], poly([(x0, y0), (x1, y0), (x1, y1), (x0, y1)])))
+    for x in (x0 + DIE_MARKER_INSET, x1 - DIE_MARKER_INSET):
+        for y in (y0 + DIE_MARKER_INSET, y1 - DIE_MARKER_INSET):
+            c.refs.append(ref('calipermarker_AL100_AW2_NNNone_Lwg_LNone', x, y))
+    lib.add(c)
+    return name
 
 
 def main():
-    text = load_font(LABEL_HEIGHT)
     lib = Library('LIB')
+    style_cells(lib)
     top = Cell('BTO_RINGS_GC_45DEG_STACK')
-    report = dict(chip_um=list(CHIP), ring_sets=[], stack=[])
-
-    # ring device cells, one per (width, gap), reused by the four sets
-    dev_cells = {}
-    for w in RING_WIDTHS:
-        for g in RING_GAPS:
-            name = 'RING_W%s_G%s' % (str(w).replace('.', 'p'), str(g).replace('.', 'p'))
-            c = Cell(name)
-            shapes, cy = ring_device(w, g)
-            c.polygons += [(WG[0], WG[1], poly(p)) for p in shapes]
-            label = 'W%.1f_%.1f' % (w, g)
-            polys, _ = text(label, -BUS_LENGTH / 2, -45.0)
-            c.polygons += [(LABEL[0], LABEL[1], p) for p in polys]
-            lib.add(c)
-            dev_cells[(w, g)] = (name, cy)
+    report = dict(chip_um=list(CHIP), ring_sets=[], stack=[], qr_codes=[])
     nx, ny = len(RING_WIDTHS), len(RING_GAPS)
-    set_cell = Cell('RING_SET')
+
+    # ring device cells, one per (width, gap), shared by the four sets
+    dev = {}
     for i, w in enumerate(RING_WIDTHS):
         for j, g in enumerate(RING_GAPS):
-            x = (i - (nx - 1) / 2) * DEVICE_PITCH[0]
-            y = (j - (ny - 1) / 2) * DEVICE_PITCH[1] - RING_RADIUS / 2
-            set_cell.refs.append(dict(name=dev_cells[(w, g)][0], xy=(um(x), um(y)), angle=0, mag=1.0, reflect=False))
+            c = Cell('RING_W%s_G%s' % (str(w).replace('.', 'p'), str(g).replace('.', 'p')))
+            shapes, cy = ring_device(w, g)
+            c.polygons += [(WG[0], WG[1], poly(p)) for p in shapes]
+            n = i * ny + j
+            c.texts.append((LABEL_TEXT[0], LABEL_TEXT[1], (um(-BUS_LENGTH / 2), 0),
+                            '%s\ndev=%d\ngap=%.3f\nwidth=%.3f' % (PATTERN, n, g, w), 1.0))
+            lib.add(c)
+            dev[(i, j)] = (c.name, cy, (i - (nx - 1) / 2) * DEVICE_PITCH[0],
+                           (j - (ny - 1) / 2) * DEVICE_PITCH[1] - RING_RADIUS / 2)
+    set_cell = Cell('RING_SET')
+    set_cell.refs = [ref(name, x, y) for name, _, x, y in dev.values()]
+    set_cell.refs += [ref('get_cal_W100_Llabel', LOGO_X, LOGO_Y), ref('get_mj_W150_Llabel', LOGO_X, -LOGO_Y)]
     lib.add(set_cell)
-    report['qr_codes'] = []
+
+    qn = 0
     for si in range(2):
         for sj in range(2):
-            x, y = SETS_ORIGIN[0] + si * SET_PITCH, SETS_ORIGIN[1] + sj * SET_PITCH
-            top.refs.append(dict(name='RING_SET', xy=(um(x), um(y)), angle=0, mag=1.0, reflect=False))
-            report['ring_sets'].append(dict(centre_um=[x, y]))
-            qr = Cell('QR_SET%d%d' % (si, sj))
-            for i, w in enumerate(RING_WIDTHS):
-                for j, g in enumerate(RING_GAPS):
-                    rx = x + (i - (nx - 1) / 2) * DEVICE_PITCH[0]
-                    ry = y + (j - (ny - 1) / 2) * DEVICE_PITCH[1] - RING_RADIUS / 2 + dev_cells[(w, g)][1]
-                    payload = '%s S%d%d D%d%d X%.0f Y%.0f R%g W%g G%g B%g' % (
-                        QR_PATTERN, si, sj, i, j, rx, ry, RING_RADIUS, w, g, BUS_WIDTH)
-                    polys, size = qr_polygons(payload, rx, ry)
-                    qr.polygons += [(LABEL[0], LABEL[1], poly(p)) for p in polys]
-                    report['qr_codes'].append(dict(payload=payload, centre_um=[rx, ry], size_um=size))
-            lib.add(qr)
-            top.refs.append(dict(name=qr.name, xy=(0, 0), angle=0, mag=1.0, reflect=False))
+            sx, sy = SETS_ORIGIN[0] + si * SET_PITCH, SETS_ORIGIN[1] + sj * SET_PITCH
+            top.refs.append(ref('RING_SET', sx, sy))
+            top.refs.append(ref(die(lib, 'DIE_RING_SET%d%d' % (si, sj), sx - RING_DIE[0] / 2, sy - RING_DIE[1] / 2,
+                                    sx + RING_DIE[0] / 2, sy + RING_DIE[1] / 2)))
+            report['ring_sets'].append(dict(set=[si, sj], centre_um=[sx, sy], die_um=list(RING_DIE)))
+            for (i, j), (_, cy, x, y) in dev.items():
+                qn += 1
+                w, g = RING_WIDTHS[i], RING_GAPS[j]
+                rx, ry = sx + x, sy + y + cy
+                name, text, size = qr_cell(lib, qn, 'set=%d,%d\ndev=%d\nx=%.0f\ny=%.0f\nR=%g\nw=%g\ng=%g\nbw=%g'
+                                          % (si, sj, i * ny + j, rx, ry, RING_RADIUS, w, g, BUS_WIDTH))
+                qx, qy = sx + x + QR_OFFSET[0], sy + y + QR_OFFSET[1]
+                top.refs.append(ref(name, qx, qy))
+                report['qr_codes'].append(dict(payload=text, centre_um=[qx, qy], size_um=size, ring_centre_um=[rx, ry]))
 
-    # 45 deg stack
+    # 45 deg stack, on its own die from the input ends to the right chip edge
     stack = Cell('STACK_45DEG')
     n = len(STACK_WIDTHS)
     for k, w in enumerate(STACK_WIDTHS):
         off = (k - (n - 1) / 2) * STACK_PITCH
         line, rc = stack_line(off)
         stack.polygons.append((WG[0], WG[1], poly(path_polygon(line, w))))
-        polys, _ = text('W%.1f' % w, line[0][0] + 400.0, line[0][1] + 20.0)
-        stack.polygons += [(LABEL[0], LABEL[1], p) for p in polys]
-        report['stack'].append(dict(width_um=w, offset_um=off, input_y_um=round(line[0][1], 3),
+        stack.texts.append((LABEL_TEXT[0], LABEL_TEXT[1], (um(line[0][0]), um(line[0][1])),
+                            '%s\nstack=%d\nwidth=%.3f' % (PATTERN, k, w), 1.0))
+        report['stack'].append(dict(width_um=w, offset_um=off, input_xy_um=[round(line[0][0], 3), round(line[0][1], 3)],
                                     output_y_um=round(line[-1][1], 3), bend_radii_um=[rc - off, rc + off]))
     lib.add(stack)
-    top.refs.append(dict(name='STACK_45DEG', xy=(0, 0), angle=0, mag=1.0, reflect=False))
+    top.refs.append(ref('STACK_45DEG'))
+    x_in = report['stack'][0]['input_xy_um'][0]
+    top.refs.append(ref(die(lib, 'DIE_STACK', x_in, -CHIP[1] / 2, CHIP[0] / 2, CHIP[1] / 2)))
+    qn += 1
+    name, text, size = qr_cell(lib, qn, 'stack\nx=%.0f\ny=%.0f\nw=%s\npitch=%g\nL45=%g' % (
+        x_in, report['stack'][len(STACK_WIDTHS) // 2]['input_xy_um'][1],
+        ','.join('%g' % w for w in STACK_WIDTHS), STACK_PITCH, DIAGONAL_LENGTH))
+    top.refs.append(ref(name, *STACK_QR_XY))
+    report['qr_codes'].append(dict(payload=text, centre_um=list(STACK_QR_XY), size_um=size))
+    top.refs += [ref('get_cal_W100_Llabel', STACK_QR_XY[0], STACK_QR_XY[1] + 300),
+                 ref('get_mj_W150_Llabel', STACK_QR_XY[0], STACK_QR_XY[1] - 300)]
 
-    # outline (four thin rails) and corner crosses
-    frame = Cell('OUTLINE_MARKERS')
-    hx, hy, t = CHIP[0] / 2, CHIP[1] / 2, OUTLINE_WIDTH
-    for x0, y0, x1, y1 in ((-hx, -hy, hx, -hy + t), (-hx, hy - t, hx, hy),
-                           (-hx, -hy + t, -hx + t, hy - t), (hx - t, -hy + t, hx, hy - t)):
-        frame.polygons.append((OUTLINE[0], OUTLINE[1], poly([(x0, y0), (x1, y0), (x1, y1), (x0, y1)])))
-    a, b = MARKER_ARM / 2, MARKER_ARM_WIDTH / 2
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            mx, my = sx * (hx - MARKER_INSET), sy * (hy - MARKER_INSET)
-            for x0, y0, x1, y1 in ((mx - a, my - b, mx + a, my + b), (mx - b, my - a, mx - b + 2 * b, my - b),
-                                   (mx - b, my + b, mx + b, my + a)):
-                frame.polygons.append((MARKER[0], MARKER[1], poly([(x0, y0), (x1, y0), (x1, y1), (x0, y1)])))
-    lib.add(frame)
-    top.refs.append(dict(name='OUTLINE_MARKERS', xy=(0, 0), angle=0, mag=1.0, reflect=False))
     lib.add(top)
     lib.write(str(OUTPUT))
-
     report.update(ring_widths_um=list(RING_WIDTHS), ring_gaps_um=list(RING_GAPS), ring_radius_um=RING_RADIUS,
                   bus_width_um=BUS_WIDTH, bus_length_um=BUS_LENGTH, device_pitch_um=list(DEVICE_PITCH),
                   set_pitch_um=SET_PITCH, grating=dict(period_um=GC_PERIOD, teeth=GC_TEETH, fill=GC_FILL,
                                                        taper_length_um=GC_TAPER_LENGTH, angle_deg=GC_ANGLE),
                   stack_pitch_um=STACK_PITCH, diagonal_length_um=DIAGONAL_LENGTH,
-                  layers=dict(outline=OUTLINE, label=LABEL, marker=MARKER, wg=WG))
+                  layers=dict(outline=OUTLINE, label=LABEL, wg=WG, label_text=LABEL_TEXT, qr_text=QR_TEXT))
     OUTPUT.with_suffix('.json').write_text(json.dumps(report, indent=2))
     print('wrote', OUTPUT)
 

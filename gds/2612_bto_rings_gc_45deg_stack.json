@@ -5,27 +5,59 @@
   ],
   "ring_sets": [
     {
+      "set": [
+        0,
+        0
+      ],
       "centre_um": [
         -8300.0,
         -1600.0
+      ],
+      "die_um": [
+        3000.0,
+        3000.0
       ]
     },
     {
+      "set": [
+        0,
+        1
+      ],
       "centre_um": [
         -8300.0,
         1400.0
+      ],
+      "die_um": [
+        3000.0,
+        3000.0
       ]
     },
     {
+      "set": [
+        1,
+        0
+      ],
       "centre_um": [
         -5300.0,
         -1600.0
+      ],
+      "die_um": [
+        3000.0,
+        3000.0
       ]
     },
     {
+      "set": [
+        1,
+        1
+      ],
       "centre_um": [
         -5300.0,
         1400.0
+      ],
+      "die_um": [
+        3000.0,
+        3000.0
       ]
     }
   ],
@@ -33,7 +65,10 @@
     {
       "width_um": 1.0,
       "offset_um": -340.0,
-      "input_y_um": -4010.0,
+      "input_xy_um": [
+        -2721.606,
+        -4010.0
+      ],
       "output_y_um": 3330.53,
       "bend_radii_um": [
         800.0,
@@ -43,7 +78,10 @@
     {
       "width_um": 1.5,
       "offset_um": -170.0,
-      "input_y_um": -3840.0,
+      "input_xy_um": [
+        -2721.606,
+        -3840.0
+      ],
       "output_y_um": 3500.53,
       "bend_radii_um": [
         630.0,
@@ -53,7 +91,10 @@
     {
       "width_um": 2.0,
       "offset_um": 0.0,
-      "input_y_um": -3670.0,
+      "input_xy_um": [
+        -2721.606,
+        -3670.0
+      ],
       "output_y_um": 3670.53,
       "bend_radii_um": [
         460.0,
@@ -63,7 +104,10 @@
     {
       "width_um": 2.5,
       "offset_um": 170.0,
-      "input_y_um": -3500.0,
+      "input_xy_um": [
+        -2721.606,
+        -3500.0
+      ],
       "output_y_um": 3840.53,
       "bend_radii_um": [
         290.0,
@@ -73,7 +117,10 @@
     {
       "width_um": 3.0,
       "offset_um": 340.0,
-      "input_y_um": -3330.0,
+      "input_xy_um": [
+        -2721.606,
+        -3330.0
+      ],
       "output_y_um": 4010.53,
       "bend_radii_um": [
         120.0,
@@ -83,484 +130,732 @@
   ],
   "qr_codes": [
     {
-      "payload": "2612BTO S00 D00 X-8900 Y-2238 R120 W1.5 G0.7 B0.8",
+      "payload": "2612_bto\nn=1\ns=5\nd=49\nv=3\nset=0,0\ndev=0\nx=-8900\ny=-2238\nR=120\nw=1.5\ng=0.7\nbw=0.8",
       "centre_um": [
+        -8600.0,
+        -2185.0
+      ],
+      "size_um": 245.0,
+      "ring_centre_um": [
         -8900.0,
         -2238.15
-      ],
-      "size_um": 130.5
+      ]
     },
     {
-      "payload": "2612BTO S00 D01 X-8900 Y-1888 R120 W1.5 G0.8 B0.8",
+      "payload": "2612_bto\nn=2\ns=5\nd=49\nv=3\nset=0,0\ndev=1\nx=-8900\ny=-1888\nR=120\nw=1.5\ng=0.8\nbw=0.8",
       "centre_um": [
+        -8600.0,
+        -1835.0
+      ],
+      "size_um": 245.0,
+      "ring_centre_um": [
         -8900.0,
         -1888.05
-      ],
-      "size_um": 130.5
+      ]
     },
     {
-      "payload": "2612BTO S00 D02 X-8900 Y-1538 R120 W1.5 G0.9 B0.8",
+      "payload": "2612_bto\nn=3\ns=5\nd=49\nv=3\nset=0,0\ndev=2\nx=-8900\ny=-1538\nR=120\nw=1.5\ng=0.9\nbw=0.8",
       "centre_um": [
+        -8600.0,
+        -1485.0
+      ],
+      "size_um": 245.0,
+      "ring_centre_um": [
         -8900.0,
         -1537.95
-      ],
-      "size_um": 130.5
+      ]
     },
     {
-      "payload": "2612BTO S00 D03 X-8900 Y-1188 R120 W1.5 G1 B0.8",
+      "payload": "2612_bto\nn=4\ns=5\nd=49\nv=3\nset=0,0\ndev=3\nx=-8900\ny=-1188\nR=120\nw=1.5\ng=1\nbw=0.8",
       "centre_um": [
+        -8600.0,
+        -1135.0
+      ],
+      "size_um": 245.0,
+      "ring_centre_um": [
         -8900.0,
         -1187.85
-      ],
-      "size_um": 112.5
+      ]
     },
     {
-      "payload": "2612BTO S00 D04 X-8900 Y-838 R120 W1.5 G1.1 B0.8",
+      "payload": "2612_bto\nn=5\ns=5\nd=49\nv=3\nset=0,0\ndev=4\nx=-8900\ny=-838\nR=120\nw=1.5\ng=1.1\nbw=0.8",
       "centre_um": [
+        -8600.0,
+        -785.0
+      ],
+      "size_um": 245.0,
+      "ring_centre_um": [
         -8900.0,
         -837.75
-      ],
-      "size_um": 130.5
+      ]
     },
     {
-      "payload": "2612BTO S00 D10 X-8300 Y-2238 R120 W2 G0.7 B0.8",
+      "payload": "2612_bto\nn=6\ns=5\nd=49\nv=3\nset=0,0\ndev=5\nx=-8300\ny=-2238\nR=120\nw=2\ng=0.7\nbw=0.8",
       "centre_um": [
+        -8000.0,
+        -2185.0
+      ],
+      "size_um": 245.0,
+      "ring_centre_um": [
         -8300.0,
         -2237.9
-      ],
-      "size_um": 112.5
+      ]
     },
     {
-      "payload": "2612BTO S00 D11 X-8300 Y-1888 R120 W2 G0.8 B0.8",
+      "payload": "2612_bto\nn=7\ns=5\nd=49\nv=3\nset=0,0\ndev=6\nx=-8300\ny=-1888\nR=120\nw=2\ng=0.8\nbw=0.8",
       "centre_um": [
+        -8000.0,
+        -1835.0
+      ],
+      "size_um": 245.0,
+      "ring_centre_um": [
         -8300.0,
         -1887.8
-      ],
-      "size_um": 112.5
+      ]
     },
     {
-      "payload": "2612BTO S00 D12 X-8300 Y-1538 R120 W2 G0.9 B0.8",
+      "payload": "2612_bto\nn=8\ns=5\nd=49\nv=3\nset=0,0\ndev=7\nx=-8300\ny=-1538\nR=120\nw=2\ng=0.9\nbw=0.8",
       "centre_um": [
+        -8000.0,
+        -1485.0
+      ],
+      "size_um": 245.0,
+      "ring_centre_um": [
         -8300.0,
         -1537.7
-      ],
-      "size_um": 112.5
+      ]
     },
     {
-      "payload": "2612BTO S00 D13 X-8300 Y-1188 R120 W2 G1 B0.8",
+      "payload": "2612_bto\nn=9\ns=5\nd=49\nv=3\nset=0,0\ndev=8\nx=-8300\ny=-1188\nR=120\nw=2\ng=1\nbw=0.8",
       "centre_um": [
+        -8000.0,
+        -1135.0
+      ],
+      "size_um": 245.0,
+      "ring_centre_um": [
         -8300.0,
         -1187.6
-      ],
-      "size_um": 112.5
+      ]
     },
     {
-      "payload": "2612BTO S00 D14 X-8300 Y-838 R120 W2 G1.1 B0.8",
+      "payload": "2612_bto\nn=10\ns=5\nd=49\nv=3\nset=0,0\ndev=9\nx=-8300\ny=-838\nR=120\nw=2\ng=1.1\nbw=0.8",
       "centre_um": [
+        -8000.0,
+        -785.0
+      ],
+      "size_um": 245.0,
+      "ring_centre_um": [
         -8300.0,
         -837.5
-      ],
-      "size_um": 112.5
+      ]
     },
     {
-      "payload": "2612BTO S00 D20 X-7700 Y-2237 R120 W3 G0.7 B0.8",
+      "payload": "2612_bto\nn=11\ns=5\nd=49\nv=3\nset=0,0\ndev=10\nx=-7700\ny=-2237\nR=120\nw=3\ng=0.7\nbw=0.8",
       "centre_um": [
+        -7400.0,
+        -2185.0
+      ],
+      "size_um": 245.0,
+      "ring_centre_um": [
         -7700.0,
         -2237.4
-      ],
-      "size_um": 112.5
+      ]
     },
     {
-      "payload": "2612BTO S00 D21 X-7700 Y-1887 R120 W3 G0.8 B0.8",
+      "payload": "2612_bto\nn=12\ns=5\nd=49\nv=3\nset=0,0\ndev=11\nx=-7700\ny=-1887\nR=120\nw=3\ng=0.8\nbw=0.8",
       "centre_um": [
+        -7400.0,
+        -1835.0
+      ],
+      "size_um": 245.0,
+      "ring_centre_um": [
         -7700.0,
         -1887.3
-      ],
-      "size_um": 112.5
+      ]
     },
     {
-      "payload": "2612BTO S00 D22 X-7700 Y-1537 R120 W3 G0.9 B0.8",
+      "payload": "2612_bto\nn=13\ns=5\nd=49\nv=3\nset=0,0\ndev=12\nx=-7700\ny=-1537\nR=120\nw=3\ng=0.9\nbw=0.8",
       "centre_um": [
+        -7400.0,
+        -1485.0
+      ],
+      "size_um": 245.0,
+      "ring_centre_um": [
         -7700.0,
         -1537.2
-      ],
-      "size_um": 112.5
+      ]
     },
     {
-      "payload": "2612BTO S00 D23 X-7700 Y-1187 R120 W3 G1 B0.8",
+      "payload": "2612_bto\nn=14\ns=5\nd=49\nv=3\nset=0,0\ndev=13\nx=-7700\ny=-1187\nR=120\nw=3\ng=1\nbw=0.8",
       "centre_um": [
+        -7400.0,
+        -1135.0
+      ],
+      "size_um": 245.0,
+      "ring_centre_um": [
         -7700.0,
         -1187.1
-      ],
-      "size_um": 112.5
+      ]
     },
     {
-      "payload": "2612BTO S00 D24 X-7700 Y-837 R120 W3 G1.1 B0.8",
+      "payload": "2612_bto\nn=15\ns=5\nd=49\nv=3\nset=0,0\ndev=14\nx=-7700\ny=-837\nR=120\nw=3\ng=1.1\nbw=0.8",
       "centre_um": [
+        -7400.0,
+        -785.0
+      ],
+      "size_um": 245.0,
+      "ring_centre_um": [
         -7700.0,
         -837.0
-      ],
-      "size_um": 112.5
+      ]
     },
     {
-      "payload": "2612BTO S01 D00 X-8900 Y762 R120 W1.5 G0.7 B0.8",
+      "payload": "2612_bto\nn=16\ns=5\nd=49\nv=3\nset=0,1\ndev=0\nx=-8900\ny=762\nR=120\nw=1.5\ng=0.7\nbw=0.8",
       "centre_um": [
+        -8600.0,
+        815.0
+      ],
+      "size_um": 245.0,
+      "ring_centre_um": [
         -8900.0,
         761.85
-      ],
-      "size_um": 112.5
+      ]
     },
     {
-      "payload": "2612BTO S01 D01 X-8900 Y1112 R120 W1.5 G0.8 B0.8",
+      "payload": "2612_bto\nn=17\ns=5\nd=49\nv=3\nset=0,1\ndev=1\nx=-8900\ny=1112\nR=120\nw=1.5\ng=0.8\nbw=0.8",
       "centre_um": [
+        -8600.0,
+        1165.0
+      ],
+      "size_um": 245.0,
+      "ring_centre_um": [
         -8900.0,
         1111.95
-      ],
-      "size_um": 130.5
+      ]
     },
     {
-      "payload": "2612BTO S01 D02 X-8900 Y1462 R120 W1.5 G0.9 B0.8",
+      "payload": "2612_bto\nn=18\ns=5\nd=49\nv=3\nset=0,1\ndev=2\nx=-8900\ny=1462\nR=120\nw=1.5\ng=0.9\nbw=0.8",
       "centre_um": [
+        -8600.0,
+        1515.0
+      ],
+      "size_um": 245.0,
+      "ring_centre_um": [
         -8900.0,
         1462.05
-      ],
-      "size_um": 130.5
+      ]
     },
     {
-      "payload": "2612BTO S01 D03 X-8900 Y1812 R120 W1.5 G1 B0.8",
+      "payload": "2612_bto\nn=19\ns=5\nd=49\nv=3\nset=0,1\ndev=3\nx=-8900\ny=1812\nR=120\nw=1.5\ng=1\nbw=0.8",
       "centre_um": [
+        -8600.0,
+        1865.0
+      ],
+      "size_um": 245.0,
+      "ring_centre_um": [
         -8900.0,
         1812.15
-      ],
-      "size_um": 112.5
+      ]
     },
     {
-      "payload": "2612BTO S01 D04 X-8900 Y2162 R120 W1.5 G1.1 B0.8",
+      "payload": "2612_bto\nn=20\ns=5\nd=49\nv=3\nset=0,1\ndev=4\nx=-8900\ny=2162\nR=120\nw=1.5\ng=1.1\nbw=0.8",
       "centre_um": [
+        -8600.0,
+        2215.0
+      ],
+      "size_um": 245.0,
+      "ring_centre_um": [
         -8900.0,
         2162.25
-      ],
-      "size_um": 130.5
+      ]
     },
     {
-      "payload": "2612BTO S01 D10 X-8300 Y762 R120 W2 G0.7 B0.8",
+      "payload": "2612_bto\nn=21\ns=5\nd=49\nv=3\nset=0,1\ndev=5\nx=-8300\ny=762\nR=120\nw=2\ng=0.7\nbw=0.8",
       "centre_um": [
+        -8000.0,
+        815.0
+      ],
+      "size_um": 245.0,
+      "ring_centre_um": [
         -8300.0,
         762.1
-      ],
-      "size_um": 112.5
+      ]
     },
     {
-      "payload": "2612BTO S01 D11 X-8300 Y1112 R120 W2 G0.8 B0.8",
+      "payload": "2612_bto\nn=22\ns=5\nd=49\nv=3\nset=0,1\ndev=6\nx=-8300\ny=1112\nR=120\nw=2\ng=0.8\nbw=0.8",
       "centre_um": [
+        -8000.0,
+        1165.0
+      ],
+      "size_um": 245.0,
+      "ring_centre_um": [
         -8300.0,
         1112.2
-      ],
-      "size_um": 112.5
+      ]
     },
     {
-      "payload": "2612BTO S01 D12 X-8300 Y1462 R120 W2 G0.9 B0.8",
+      "payload": "2612_bto\nn=23\ns=5\nd=49\nv=3\nset=0,1\ndev=7\nx=-8300\ny=1462\nR=120\nw=2\ng=0.9\nbw=0.8",
       "centre_um": [
+        -8000.0,
+        1515.0
+      ],
+      "size_um": 245.0,
+      "ring_centre_um": [
         -8300.0,
         1462.3
-      ],
-      "size_um": 112.5
+      ]
     },
     {
-      "payload": "2612BTO S01 D13 X-8300 Y1812 R120 W2 G1 B0.8",
+      "payload": "2612_bto\nn=24\ns=5\nd=49\nv=3\nset=0,1\ndev=8\nx=-8300\ny=1812\nR=120\nw=2\ng=1\nbw=0.8",
       "centre_um": [
+        -8000.0,
+        1865.0
+      ],
+      "size_um": 245.0,
+      "ring_centre_um": [
         -8300.0,
         1812.4
-      ],
-      "size_um": 112.5
+      ]
     },
     {
-      "payload": "2612BTO S01 D14 X-8300 Y2162 R120 W2 G1.1 B0.8",
+      "payload": "2612_bto\nn=25\ns=5\nd=49\nv=3\nset=0,1\ndev=9\nx=-8300\ny=2162\nR=120\nw=2\ng=1.1\nbw=0.8",
       "centre_um": [
+        -8000.0,
+        2215.0
+      ],
+      "size_um": 245.0,
+      "ring_centre_um": [
         -8300.0,
         2162.5
-      ],
-      "size_um": 112.5
+      ]
     },
     {
-      "payload": "2612BTO S01 D20 X-7700 Y763 R120 W3 G0.7 B0.8",
+      "payload": "2612_bto\nn=26\ns=5\nd=49\nv=3\nset=0,1\ndev=10\nx=-7700\ny=763\nR=120\nw=3\ng=0.7\nbw=0.8",
       "centre_um": [
+        -7400.0,
+        815.0
+      ],
+      "size_um": 245.0,
+      "ring_centre_um": [
         -7700.0,
         762.6
-      ],
-      "size_um": 112.5
+      ]
     },
     {
-      "payload": "2612BTO S01 D21 X-7700 Y1113 R120 W3 G0.8 B0.8",
+      "payload": "2612_bto\nn=27\ns=5\nd=49\nv=3\nset=0,1\ndev=11\nx=-7700\ny=1113\nR=120\nw=3\ng=0.8\nbw=0.8",
       "centre_um": [
+        -7400.0,
+        1165.0
+      ],
+      "size_um": 245.0,
+      "ring_centre_um": [
         -7700.0,
         1112.7
-      ],
-      "size_um": 112.5
+      ]
     },
     {
-      "payload": "2612BTO S01 D22 X-7700 Y1463 R120 W3 G0.9 B0.8",
+      "payload": "2612_bto\nn=28\ns=5\nd=49\nv=3\nset=0,1\ndev=12\nx=-7700\ny=1463\nR=120\nw=3\ng=0.9\nbw=0.8",
       "centre_um": [
+        -7400.0,
+        1515.0
+      ],
+      "size_um": 245.0,
+      "ring_centre_um": [
         -7700.0,
         1462.8
-      ],
-      "size_um": 112.5
+      ]
     },
     {
-      "payload": "2612BTO S01 D23 X-7700 Y1813 R120 W3 G1 B0.8",
+      "payload": "2612_bto\nn=29\ns=5\nd=49\nv=3\nset=0,1\ndev=13\nx=-7700\ny=1813\nR=120\nw=3\ng=1\nbw=0.8",
       "centre_um": [
+        -7400.0,
+        1865.0
+      ],
+      "size_um": 245.0,
+      "ring_centre_um": [
         -7700.0,
         1812.9
-      ],
-      "size_um": 112.5
+      ]
     },
     {
-      "payload": "2612BTO S01 D24 X-7700 Y2163 R120 W3 G1.1 B0.8",
+      "payload": "2612_bto\nn=30\ns=5\nd=49\nv=3\nset=0,1\ndev=14\nx=-7700\ny=2163\nR=120\nw=3\ng=1.1\nbw=0.8",
       "centre_um": [
+        -7400.0,
+        2215.0
+      ],
+      "size_um": 245.0,
+      "ring_centre_um": [
         -7700.0,
         2163.0
-      ],
-      "size_um": 112.5
+      ]
     },
     {
-      "payload": "2612BTO S10 D00 X-5900 Y-2238 R120 W1.5 G0.7 B0.8",
+      "payload": "2612_bto\nn=31\ns=5\nd=49\nv=3\nset=1,0\ndev=0\nx=-5900\ny=-2238\nR=120\nw=1.5\ng=0.7\nbw=0.8",
       "centre_um": [
+        -5600.0,
+        -2185.0
+      ],
+      "size_um": 245.0,
+      "ring_centre_um": [
         -5900.0,
         -2238.15
-      ],
-      "size_um": 130.5
+      ]
     },
     {
-      "payload": "2612BTO S10 D01 X-5900 Y-1888 R120 W1.5 G0.8 B0.8",
+      "payload": "2612_bto\nn=32\ns=5\nd=49\nv=3\nset=1,0\ndev=1\nx=-5900\ny=-1888\nR=120\nw=1.5\ng=0.8\nbw=0.8",
       "centre_um": [
+        -5600.0,
+        -1835.0
+      ],
+      "size_um": 245.0,
+      "ring_centre_um": [
         -5900.0,
         -1888.05
-      ],
-      "size_um": 130.5
+      ]
     },
     {
-      "payload": "2612BTO S10 D02 X-5900 Y-1538 R120 W1.5 G0.9 B0.8",
+      "payload": "2612_bto\nn=33\ns=5\nd=49\nv=3\nset=1,0\ndev=2\nx=-5900\ny=-1538\nR=120\nw=1.5\ng=0.9\nbw=0.8",
       "centre_um": [
+        -5600.0,
+        -1485.0
+      ],
+      "size_um": 245.0,
+      "ring_centre_um": [
         -5900.0,
         -1537.95
-      ],
-      "size_um": 130.5
+      ]
     },
     {
-      "payload": "2612BTO S10 D03 X-5900 Y-1188 R120 W1.5 G1 B0.8",
+      "payload": "2612_bto\nn=34\ns=5\nd=49\nv=3\nset=1,0\ndev=3\nx=-5900\ny=-1188\nR=120\nw=1.5\ng=1\nbw=0.8",
       "centre_um": [
+        -5600.0,
+        -1135.0
+      ],
+      "size_um": 245.0,
+      "ring_centre_um": [
         -5900.0,
         -1187.85
-      ],
-      "size_um": 112.5
+      ]
     },
     {
-      "payload": "2612BTO S10 D04 X-5900 Y-838 R120 W1.5 G1.1 B0.8",
+      "payload": "2612_bto\nn=35\ns=5\nd=49\nv=3\nset=1,0\ndev=4\nx=-5900\ny=-838\nR=120\nw=1.5\ng=1.1\nbw=0.8",
       "centre_um": [
+        -5600.0,
+        -785.0
+      ],
+      "size_um": 245.0,
+      "ring_centre_um": [
         -5900.0,
         -837.75
-      ],
-      "size_um": 130.5
+      ]
     },
     {
-      "payload": "2612BTO S10 D10 X-5300 Y-2238 R120 W2 G0.7 B0.8",
+      "payload": "2612_bto\nn=36\ns=5\nd=49\nv=3\nset=1,0\ndev=5\nx=-5300\ny=-2238\nR=120\nw=2\ng=0.7\nbw=0.8",
       "centre_um": [
+        -5000.0,
+        -2185.0
+      ],
+      "size_um": 245.0,
+      "ring_centre_um": [
         -5300.0,
         -2237.9
-      ],
-      "size_um": 112.5
+      ]
     },
     {
-      "payload": "2612BTO S10 D11 X-5300 Y-1888 R120 W2 G0.8 B0.8",
+      "payload": "2612_bto\nn=37\ns=5\nd=49\nv=3\nset=1,0\ndev=6\nx=-5300\ny=-1888\nR=120\nw=2\ng=0.8\nbw=0.8",
       "centre_um": [
+        -5000.0,
+        -1835.0
+      ],
+      "size_um": 245.0,
+      "ring_centre_um": [
         -5300.0,
         -1887.8
-      ],
-      "size_um": 112.5
+      ]
     },
     {
-      "payload": "2612BTO S10 D12 X-5300 Y-1538 R120 W2 G0.9 B0.8",
+      "payload": "2612_bto\nn=38\ns=5\nd=49\nv=3\nset=1,0\ndev=7\nx=-5300\ny=-1538\nR=120\nw=2\ng=0.9\nbw=0.8",
       "centre_um": [
+        -5000.0,
+        -1485.0
+      ],
+      "size_um": 245.0,
+      "ring_centre_um": [
         -5300.0,
         -1537.7
-      ],
-      "size_um": 112.5
+      ]
     },
     {
-      "payload": "2612BTO S10 D13 X-5300 Y-1188 R120 W2 G1 B0.8",
+      "payload": "2612_bto\nn=39\ns=5\nd=49\nv=3\nset=1,0\ndev=8\nx=-5300\ny=-1188\nR=120\nw=2\ng=1\nbw=0.8",
       "centre_um": [
+        -5000.0,
+        -1135.0
+      ],
+      "size_um": 245.0,
+      "ring_centre_um": [
         -5300.0,
         -1187.6
-      ],
-      "size_um": 112.5
+      ]
     },
     {
-      "payload": "2612BTO S10 D14 X-5300 Y-838 R120 W2 G1.1 B0.8",
+      "payload": "2612_bto\nn=40\ns=5\nd=49\nv=3\nset=1,0\ndev=9\nx=-5300\ny=-838\nR=120\nw=2\ng=1.1\nbw=0.8",
       "centre_um": [
+        -5000.0,
+        -785.0
+      ],
+      "size_um": 245.0,
+      "ring_centre_um": [
         -5300.0,
         -837.5
-      ],
-      "size_um": 112.5
+      ]
     },
     {
-      "payload": "2612BTO S10 D20 X-4700 Y-2237 R120 W3 G0.7 B0.8",
+      "payload": "2612_bto\nn=41\ns=5\nd=49\nv=3\nset=1,0\ndev=10\nx=-4700\ny=-2237\nR=120\nw=3\ng=0.7\nbw=0.8",
       "centre_um": [
+        -4400.0,
+        -2185.0
+      ],
+      "size_um": 245.0,
+      "ring_centre_um": [
         -4700.0,
         -2237.4
-      ],
-      "size_um": 112.5
+      ]
     },
     {
-      "payload": "2612BTO S10 D21 X-4700 Y-1887 R120 W3 G0.8 B0.8",
+      "payload": "2612_bto\nn=42\ns=5\nd=49\nv=3\nset=1,0\ndev=11\nx=-4700\ny=-1887\nR=120\nw=3\ng=0.8\nbw=0.8",
       "centre_um": [
+        -4400.0,
+        -1835.0
+      ],
+      "size_um": 245.0,
+      "ring_centre_um": [
         -4700.0,
         -1887.3
-      ],
-      "size_um": 112.5
+      ]
     },
     {
-      "payload": "2612BTO S10 D22 X-4700 Y-1537 R120 W3 G0.9 B0.8",
+      "payload": "2612_bto\nn=43\ns=5\nd=49\nv=3\nset=1,0\ndev=12\nx=-4700\ny=-1537\nR=120\nw=3\ng=0.9\nbw=0.8",
       "centre_um": [
+        -4400.0,
+        -1485.0
+      ],
+      "size_um": 245.0,
+      "ring_centre_um": [
         -4700.0,
         -1537.2
-      ],
-      "size_um": 112.5
+      ]
     },
     {
-      "payload": "2612BTO S10 D23 X-4700 Y-1187 R120 W3 G1 B0.8",
+      "payload": "2612_bto\nn=44\ns=5\nd=49\nv=3\nset=1,0\ndev=13\nx=-4700\ny=-1187\nR=120\nw=3\ng=1\nbw=0.8",
       "centre_um": [
+        -4400.0,
+        -1135.0
+      ],
+      "size_um": 245.0,
+      "ring_centre_um": [
         -4700.0,
         -1187.1
-      ],
-      "size_um": 112.5
+      ]
     },
     {
-      "payload": "2612BTO S10 D24 X-4700 Y-837 R120 W3 G1.1 B0.8",
+      "payload": "2612_bto\nn=45\ns=5\nd=49\nv=3\nset=1,0\ndev=14\nx=-4700\ny=-837\nR=120\nw=3\ng=1.1\nbw=0.8",
       "centre_um": [
+        -4400.0,
+        -785.0
+      ],
+      "size_um": 245.0,
+      "ring_centre_um": [
         -4700.0,
         -837.0
-      ],
-      "size_um": 112.5
+      ]
     },
     {
-      "payload": "2612BTO S11 D00 X-5900 Y762 R120 W1.5 G0.7 B0.8",
+      "payload": "2612_bto\nn=46\ns=5\nd=49\nv=3\nset=1,1\ndev=0\nx=-5900\ny=762\nR=120\nw=1.5\ng=0.7\nbw=0.8",
       "centre_um": [
+        -5600.0,
+        815.0
+      ],
+      "size_um": 245.0,
+      "ring_centre_um": [
         -5900.0,
         761.85
-      ],
-      "size_um": 112.5
+      ]
     },
     {
-      "payload": "2612BTO S11 D01 X-5900 Y1112 R120 W1.5 G0.8 B0.8",
+      "payload": "2612_bto\nn=47\ns=5\nd=49\nv=3\nset=1,1\ndev=1\nx=-5900\ny=1112\nR=120\nw=1.5\ng=0.8\nbw=0.8",
       "centre_um": [
+        -5600.0,
+        1165.0
+      ],
+      "size_um": 245.0,
+      "ring_centre_um": [
         -5900.0,
         1111.95
-      ],
-      "size_um": 130.5
+      ]
     },
     {
-      "payload": "2612BTO S11 D02 X-5900 Y1462 R120 W1.5 G0.9 B0.8",
+      "payload": "2612_bto\nn=48\ns=5\nd=49\nv=3\nset=1,1\ndev=2\nx=-5900\ny=1462\nR=120\nw=1.5\ng=0.9\nbw=0.8",
       "centre_um": [
+        -5600.0,
+        1515.0
+      ],
+      "size_um": 245.0,
+      "ring_centre_um": [
         -5900.0,
         1462.05
-      ],
-      "size_um": 130.5
+      ]
     },
     {
-      "payload": "2612BTO S11 D03 X-5900 Y1812 R120 W1.5 G1 B0.8",
+      "payload": "2612_bto\nn=49\ns=5\nd=49\nv=3\nset=1,1\ndev=3\nx=-5900\ny=1812\nR=120\nw=1.5\ng=1\nbw=0.8",
       "centre_um": [
+        -5600.0,
+        1865.0
+      ],
+      "size_um": 245.0,
+      "ring_centre_um": [
         -5900.0,
         1812.15
-      ],
-      "size_um": 112.5
+      ]
     },
     {
-      "payload": "2612BTO S11 D04 X-5900 Y2162 R120 W1.5 G1.1 B0.8",
+      "payload": "2612_bto\nn=50\ns=5\nd=49\nv=3\nset=1,1\ndev=4\nx=-5900\ny=2162\nR=120\nw=1.5\ng=1.1\nbw=0.8",
       "centre_um": [
+        -5600.0,
+        2215.0
+      ],
+      "size_um": 245.0,
+      "ring_centre_um": [
         -5900.0,
         2162.25
-      ],
-      "size_um": 130.5
+      ]
     },
     {
-      "payload": "2612BTO S11 D10 X-5300 Y762 R120 W2 G0.7 B0.8",
+      "payload": "2612_bto\nn=51\ns=5\nd=49\nv=3\nset=1,1\ndev=5\nx=-5300\ny=762\nR=120\nw=2\ng=0.7\nbw=0.8",
       "centre_um": [
+        -5000.0,
+        815.0
+      ],
+      "size_um": 245.0,
+      "ring_centre_um": [
         -5300.0,
         762.1
-      ],
-      "size_um": 112.5
+      ]
     },
     {
-      "payload": "2612BTO S11 D11 X-5300 Y1112 R120 W2 G0.8 B0.8",
+      "payload": "2612_bto\nn=52\ns=5\nd=49\nv=3\nset=1,1\ndev=6\nx=-5300\ny=1112\nR=120\nw=2\ng=0.8\nbw=0.8",
       "centre_um": [
+        -5000.0,
+        1165.0
+      ],
+      "size_um": 245.0,
+      "ring_centre_um": [
         -5300.0,
         1112.2
-      ],
-      "size_um": 112.5
+      ]
     },
     {
-      "payload": "2612BTO S11 D12 X-5300 Y1462 R120 W2 G0.9 B0.8",
+      "payload": "2612_bto\nn=53\ns=5\nd=49\nv=3\nset=1,1\ndev=7\nx=-5300\ny=1462\nR=120\nw=2\ng=0.9\nbw=0.8",
       "centre_um": [
+        -5000.0,
+        1515.0
+      ],
+      "size_um": 245.0,
+      "ring_centre_um": [
         -5300.0,
         1462.3
-      ],
-      "size_um": 112.5
+      ]
     },
     {
-      "payload": "2612BTO S11 D13 X-5300 Y1812 R120 W2 G1 B0.8",
+      "payload": "2612_bto\nn=54\ns=5\nd=49\nv=3\nset=1,1\ndev=8\nx=-5300\ny=1812\nR=120\nw=2\ng=1\nbw=0.8",
       "centre_um": [
+        -5000.0,
+        1865.0
+      ],
+      "size_um": 245.0,
+      "ring_centre_um": [
         -5300.0,
         1812.4
-      ],
-      "size_um": 112.5
+      ]
     },
     {
-      "payload": "2612BTO S11 D14 X-5300 Y2162 R120 W2 G1.1 B0.8",
+      "payload": "2612_bto\nn=55\ns=5\nd=49\nv=3\nset=1,1\ndev=9\nx=-5300\ny=2162\nR=120\nw=2\ng=1.1\nbw=0.8",
       "centre_um": [
+        -5000.0,
+        2215.0
+      ],
+      "size_um": 245.0,
+      "ring_centre_um": [
         -5300.0,
         2162.5
-      ],
-      "size_um": 112.5
+      ]
     },
     {
-      "payload": "2612BTO S11 D20 X-4700 Y763 R120 W3 G0.7 B0.8",
+      "payload": "2612_bto\nn=56\ns=5\nd=49\nv=3\nset=1,1\ndev=10\nx=-4700\ny=763\nR=120\nw=3\ng=0.7\nbw=0.8",
       "centre_um": [
+        -4400.0,
+        815.0
+      ],
+      "size_um": 245.0,
+      "ring_centre_um": [
         -4700.0,
         762.6
-      ],
-      "size_um": 112.5
+      ]
     },
     {
-      "payload": "2612BTO S11 D21 X-4700 Y1113 R120 W3 G0.8 B0.8",
+      "payload": "2612_bto\nn=57\ns=5\nd=49\nv=3\nset=1,1\ndev=11\nx=-4700\ny=1113\nR=120\nw=3\ng=0.8\nbw=0.8",
       "centre_um": [
+        -4400.0,
+        1165.0
+      ],
+      "size_um": 245.0,
+      "ring_centre_um": [
         -4700.0,
         1112.7
-      ],
-      "size_um": 112.5
+      ]
     },
     {
-      "payload": "2612BTO S11 D22 X-4700 Y1463 R120 W3 G0.9 B0.8",
+      "payload": "2612_bto\nn=58\ns=5\nd=49\nv=3\nset=1,1\ndev=12\nx=-4700\ny=1463\nR=120\nw=3\ng=0.9\nbw=0.8",
       "centre_um": [
+        -4400.0,
+        1515.0
+      ],
+      "size_um": 245.0,
+      "ring_centre_um": [
         -4700.0,
         1462.8
-      ],
-      "size_um": 112.5
+      ]
     },
     {
-      "payload": "2612BTO S11 D23 X-4700 Y1813 R120 W3 G1 B0.8",
+      "payload": "2612_bto\nn=59\ns=5\nd=49\nv=3\nset=1,1\ndev=13\nx=-4700\ny=1813\nR=120\nw=3\ng=1\nbw=0.8",
       "centre_um": [
+        -4400.0,
+        1865.0
+      ],
+      "size_um": 245.0,
+      "ring_centre_um": [
         -4700.0,
         1812.9
-      ],
-      "size_um": 112.5
+      ]
     },
     {
-      "payload": "2612BTO S11 D24 X-4700 Y2163 R120 W3 G1.1 B0.8",
+      "payload": "2612_bto\nn=60\ns=5\nd=49\nv=3\nset=1,1\ndev=14\nx=-4700\ny=2163\nR=120\nw=3\ng=1.1\nbw=0.8",
       "centre_um": [
+        -4400.0,
+        2215.0
+      ],
+      "size_um": 245.0,
+      "ring_centre_um": [
         -4700.0,
         2163.0
+      ]
+    },
+    {
+      "payload": "2612_bto\nn=61\ns=5\nd=49\nv=3\nstack\nx=-2722\ny=-3670\nw=1,1.5,2,2.5,3\npitch=170\nL45=10000",
+      "centre_um": [
+        2500.0,
+        2500.0
       ],
-      "size_um": 112.5
+      "size_um": 245.0
     }
   ],
   "ring_widths_um": [
@@ -601,13 +896,17 @@
       1,
       0
     ],
-    "marker": [
-      2,
-      0
-    ],
     "wg": [
       10,
       0
+    ],
+    "label_text": [
+      10,
+      1
+    ],
+    "qr_text": [
+      1,
+      1
     ]
   }
 }
