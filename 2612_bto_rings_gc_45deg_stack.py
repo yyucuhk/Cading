@@ -10,10 +10,14 @@ Needs only the bundled gdsio_min.py.  Run from the Cading root:
     python 2612_bto_rings_gc_45deg_stack.py
 """
 import importlib.util
+
+import cv2
 import json
 import math
 from pathlib import Path
 import sys
+
+import numpy as np
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
@@ -51,6 +55,11 @@ STACK_STRAIGHT_LENGTH = 2500.0          # reference (middle) waveguide: 0 deg in
 STACK_Y_IN = -3670.0                    # reference input height
 
 LABEL_HEIGHT = 20.0
+
+# coordinate QR codes (as add_coordinate_qrcode in the 2608 BTO scripts: scale 4.5 um, label layer),
+# one centred inside every ring: pattern, set, device index, ring centre on the chip and ring parameters
+QR_PATTERN = '2612BTO'
+QR_MODULE = 4.5
 ARC_STEP = 0.5                          # um, max chord on arcs
 
 DBU = 1000.0
@@ -151,6 +160,31 @@ def stack_line(offset):
     return dense, rc
 
 
+def qr_polygons(payload, cx, cy):
+    """Dark modules of the QR code for `payload` (quiet zone dropped), centred on (cx, cy),
+    merged into one rectangle per horizontal run."""
+    m = cv2.QRCodeEncoder.create().encode(payload)
+    dark = np.argwhere(m == 0)
+    r0, c0 = dark.min(0)
+    n = m.shape[0] - 2 * r0
+    out = []
+    for r in range(n):
+        row = m[r0 + r, c0:c0 + n] == 0
+        c = 0
+        while c < n:
+            if row[c]:
+                e = c
+                while e < n and row[e]:
+                    e += 1
+                x0, x1 = cx + (c - n / 2) * QR_MODULE, cx + (e - n / 2) * QR_MODULE
+                y1, y0 = cy - (r - n / 2) * QR_MODULE, cy - (r + 1 - n / 2) * QR_MODULE
+                out.append([(x0, y0), (x1, y0), (x1, y1), (x0, y1)])
+                c = e
+            else:
+                c += 1
+    return out, n * QR_MODULE
+
+
 def load_font(height):
     spec = importlib.util.spec_from_file_location('sweep', ROOT / '2611_straight_coupler_taper_sweep.py')
     sweep = importlib.util.module_from_spec(spec)
@@ -188,11 +222,24 @@ def main():
             y = (j - (ny - 1) / 2) * DEVICE_PITCH[1] - RING_RADIUS / 2
             set_cell.refs.append(dict(name=dev_cells[(w, g)][0], xy=(um(x), um(y)), angle=0, mag=1.0, reflect=False))
     lib.add(set_cell)
+    report['qr_codes'] = []
     for si in range(2):
         for sj in range(2):
             x, y = SETS_ORIGIN[0] + si * SET_PITCH, SETS_ORIGIN[1] + sj * SET_PITCH
             top.refs.append(dict(name='RING_SET', xy=(um(x), um(y)), angle=0, mag=1.0, reflect=False))
             report['ring_sets'].append(dict(centre_um=[x, y]))
+            qr = Cell('QR_SET%d%d' % (si, sj))
+            for i, w in enumerate(RING_WIDTHS):
+                for j, g in enumerate(RING_GAPS):
+                    rx = x + (i - (nx - 1) / 2) * DEVICE_PITCH[0]
+                    ry = y + (j - (ny - 1) / 2) * DEVICE_PITCH[1] - RING_RADIUS / 2 + dev_cells[(w, g)][1]
+                    payload = '%s S%d%d D%d%d X%.0f Y%.0f R%g W%g G%g B%g' % (
+                        QR_PATTERN, si, sj, i, j, rx, ry, RING_RADIUS, w, g, BUS_WIDTH)
+                    polys, size = qr_polygons(payload, rx, ry)
+                    qr.polygons += [(LABEL[0], LABEL[1], poly(p)) for p in polys]
+                    report['qr_codes'].append(dict(payload=payload, centre_um=[rx, ry], size_um=size))
+            lib.add(qr)
+            top.refs.append(dict(name=qr.name, xy=(0, 0), angle=0, mag=1.0, reflect=False))
 
     # 45 deg stack
     stack = Cell('STACK_45DEG')
