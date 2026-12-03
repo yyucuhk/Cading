@@ -1,0 +1,131 @@
+{
+  "chip_um": [
+    20000.0,
+    10000.0
+  ],
+  "ring_sets": [
+    {
+      "centre_um": [
+        -8300.0,
+        -1600.0
+      ]
+    },
+    {
+      "centre_um": [
+        -8300.0,
+        1400.0
+      ]
+    },
+    {
+      "centre_um": [
+        -5300.0,
+        -1600.0
+      ]
+    },
+    {
+      "centre_um": [
+        -5300.0,
+        1400.0
+      ]
+    }
+  ],
+  "stack": [
+    {
+      "width_um": 1.0,
+      "offset_um": -340.0,
+      "input_y_um": -4010.0,
+      "output_y_um": 3330.53,
+      "bend_radii_um": [
+        800.0,
+        120.0
+      ]
+    },
+    {
+      "width_um": 1.5,
+      "offset_um": -170.0,
+      "input_y_um": -3840.0,
+      "output_y_um": 3500.53,
+      "bend_radii_um": [
+        630.0,
+        290.0
+      ]
+    },
+    {
+      "width_um": 2.0,
+      "offset_um": 0.0,
+      "input_y_um": -3670.0,
+      "output_y_um": 3670.53,
+      "bend_radii_um": [
+        460.0,
+        460.0
+      ]
+    },
+    {
+      "width_um": 2.5,
+      "offset_um": 170.0,
+      "input_y_um": -3500.0,
+      "output_y_um": 3840.53,
+      "bend_radii_um": [
+        290.0,
+        630.0
+      ]
+    },
+    {
+      "width_um": 3.0,
+      "offset_um": 340.0,
+      "input_y_um": -3330.0,
+      "output_y_um": 4010.53,
+      "bend_radii_um": [
+        120.0,
+        800.0
+      ]
+    }
+  ],
+  "ring_widths_um": [
+    1.5,
+    2.0,
+    3.0
+  ],
+  "ring_gaps_um": [
+    0.7,
+    0.8,
+    0.9,
+    1.0,
+    1.1
+  ],
+  "ring_radius_um": 120.0,
+  "bus_width_um": 0.8,
+  "bus_length_um": 400.0,
+  "device_pitch_um": [
+    600.0,
+    350.0
+  ],
+  "set_pitch_um": 3000.0,
+  "grating": {
+    "period_um": 1.05,
+    "teeth": 20,
+    "fill": 0.5,
+    "taper_length_um": 20.0,
+    "angle_deg": 40.0
+  },
+  "stack_pitch_um": 170.0,
+  "diagonal_length_um": 10000.0,
+  "layers": {
+    "outline": [
+      0,
+      0
+    ],
+    "label": [
+      1,
+      0
+    ],
+    "marker": [
+      2,
+      0
+    ],
+    "wg": [
+      10,
+      0
+    ]
+  }
+}
