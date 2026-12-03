@@ -4,8 +4,8 @@ straight waveguides with 0 deg edge-coupled input/output.
 Rings: widths RING_WIDTHS x gaps RING_GAPS per set (one device per pair), ring radius RING_RADIUS
 (centreline), BUS_WIDTH bus under the ring, a fixed focusing grating coupler at each bus end.
 Sets sit on a SET_PITCH grid. Stack: STACK_WIDTHS, each a 10 mm straight at 45 deg between two
-concentric bends (inner radius >= MIN_BEND_RADIUS), STACK_PITCH apart everywhere, with 0 deg
-straights to the left and right chip edges. Labels use the stencil font of the 2611 sweep.
+concentric bends (inner radius >= MIN_BEND_RADIUS), STACK_PITCH apart everywhere, with ~2.5 mm 0 deg
+straights; the output ends at the right chip edge, the input at the dicing line to the ring sets. Labels use the stencil font of the 2611 sweep.
 Needs only the bundled gdsio_min.py.  Run from the Cading root:
     python 2612_bto_rings_gc_45deg_stack.py
 """
@@ -47,7 +47,7 @@ STACK_WIDTHS = (1.0, 1.5, 2.0, 2.5, 3.0)
 STACK_PITCH = 170.0
 DIAGONAL_LENGTH = 10000.0
 MIN_BEND_RADIUS = 120.0
-STACK_INPUT_LENGTH = 8000.0             # reference (middle) waveguide: 0 deg input straight
+STACK_STRAIGHT_LENGTH = 2500.0          # reference (middle) waveguide: 0 deg input and output straights
 STACK_Y_IN = -3670.0                    # reference input height
 
 LABEL_HEIGHT = 20.0
@@ -114,9 +114,11 @@ def ring_device(width, gap):
 def stack_line(offset):
     """Centreline of one stack waveguide: the reference path offset `offset` to its left."""
     rc = MIN_BEND_RADIUS + STACK_PITCH * (len(STACK_WIDTHS) - 1) / 2   # reference bend radius
-    x0, y0 = -CHIP[0] / 2, STACK_Y_IN
+    q = math.pi / 4
+    span = 2 * STACK_STRAIGHT_LENGTH + 2 * rc * math.sin(q) + DIAGONAL_LENGTH * math.cos(q)
+    x0, y0 = CHIP[0] / 2 - span, STACK_Y_IN
     pts = [(x0, y0, 0.0)]
-    xb = x0 + STACK_INPUT_LENGTH
+    xb = x0 + STACK_STRAIGHT_LENGTH
     pts.append((xb, y0, 0.0))
     q = math.pi / 4
     for k in range(1, 91):                                         # left bend, centre above
@@ -199,7 +201,7 @@ def main():
         off = (k - (n - 1) / 2) * STACK_PITCH
         line, rc = stack_line(off)
         stack.polygons.append((WG[0], WG[1], poly(path_polygon(line, w))))
-        polys, _ = text('W%.1f' % w, -CHIP[0] / 2 + 400.0, line[0][1] + 20.0)
+        polys, _ = text('W%.1f' % w, line[0][0] + 400.0, line[0][1] + 20.0)
         stack.polygons += [(LABEL[0], LABEL[1], p) for p in polys]
         report['stack'].append(dict(width_um=w, offset_um=off, input_y_um=round(line[0][1], 3),
                                     output_y_um=round(line[-1][1], 3), bend_radii_um=[rc - off, rc + off]))
