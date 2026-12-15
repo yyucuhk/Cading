@@ -1,5 +1,5 @@
 """Pad-opening / extra-deposition layer for the 2608 HARQ single-pad layout: the square launch pads
-(350 x 350 um metal1 squares) copied as they are, plus a UBEND_PAD square on both grounds at every
+(350 x 350 um metal1 squares) shrunk by LAUNCH_PAD_INSET per side, plus a UBEND_PAD square on both grounds at every
 waveguide U bend: one on the electrode inside the U, one on the ground block just outside it,
 centred between the outermost U rail and the block edge. Writes a copy of the GDS with only those
 BOUNDARY records inserted (every other byte unchanged).
@@ -20,20 +20,23 @@ sys.path.insert(0, str(ROOT))
 from gdsio_min import Library  # noqa: E402
 
 SRC_LAYER, NEW_LAYER = (20, 0), (21, 0)     # metal1 -> metal2 (layers.py)
-PAD_SIZE = 350.0                             # um, square launch pad side
+PAD_SIZE = 350.0                             # um, square launch pad side (metal1)
+LAUNCH_PAD_INSET = 25.0                      # um per side: opening on the launch pads = 300 x 300 um
 TOL = 0.01                                   # um
 UBEND_PAD = 100.0                            # um, bond pads at the U bends
 
 
 def square_pads(lib):
-    """{cell: [polygon]} of the axis-aligned PAD_SIZE squares on SRC_LAYER, in DBU as stored."""
+    """{cell: [polygon in DBU]}: the axis-aligned PAD_SIZE squares on SRC_LAYER, inset by LAUNCH_PAD_INSET."""
     out = {}
     for name, c in lib.cells.items():
         for l, d, p in c.polygons:
             xs, ys = [x for x, _ in p], [y for _, y in p]
             if ((l, d) == SRC_LAYER and len(set(p)) == 4 and len(set(xs)) == 2 and len(set(ys)) == 2
                     and abs((max(xs) - min(xs)) / 1000 - PAD_SIZE) < TOL and abs((max(ys) - min(ys)) / 1000 - PAD_SIZE) < TOL):
-                out.setdefault(name, []).append(p)
+                i = int(round(LAUNCH_PAD_INSET * 1000))
+                x0, x1, y0, y1 = min(xs) + i, max(xs) - i, min(ys) + i, max(ys) - i
+                out.setdefault(name, []).append([(x0, y0), (x1, y0), (x1, y1), (x0, y1)])
     return out
 
 
