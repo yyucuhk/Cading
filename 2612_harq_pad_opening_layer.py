@@ -1,5 +1,7 @@
-"""Copy the square launch pads (350 x 350 um metal1 squares) of the 2608 HARQ single-pad layout to a
-second layer for the pad opening / extra deposition, and write a copy of the GDS with only those
+"""Pad-opening / extra-deposition layer for the 2608 HARQ single-pad layout: the square launch pads
+(350 x 350 um metal1 squares) copied as they are, plus a UBEND_PAD square on both grounds at every
+waveguide U bend: one on the electrode inside the U, one on the ground block just outside it,
+centred between the outermost U rail and the block edge. Writes a copy of the GDS with only those
 BOUNDARY records inserted (every other byte unchanged).
 
 usage (from the Cading root):
@@ -7,6 +9,9 @@ usage (from the Cading root):
 defaults: gds/2608_harq_duv_single_pad.gds -> gds/2608_harq_duv_single_pad_pad_opening.gds
 """
 import struct
+
+import numpy as np
+from matplotlib.path import Path as MPath
 import sys
 from pathlib import Path
 
@@ -17,6 +22,7 @@ from gdsio_min import Library  # noqa: E402
 SRC_LAYER, NEW_LAYER = (20, 0), (21, 0)     # metal1 -> metal2 (layers.py)
 PAD_SIZE = 350.0                             # um, square launch pad side
 TOL = 0.01                                   # um
+UBEND_PAD = 100.0                            # um, bond pads at the U bends
 
 
 def square_pads(lib):
@@ -29,6 +35,49 @@ def square_pads(lib):
                     and abs((max(xs) - min(xs)) / 1000 - PAD_SIZE) < TOL and abs((max(ys) - min(ys)) / 1000 - PAD_SIZE) < TOL):
                 out.setdefault(name, []).append(p)
     return out
+
+
+def _clearance(sq, poly):
+    """Smallest distance from the square's outline (sampled) to the polygon's outline."""
+    a, b = poly, np.roll(poly, -1, 0)
+    ab = b - a
+    L = (ab ** 2).sum(1) + 1e-12
+    t = np.linspace(0, 1, 21)[:, None]
+    pts = np.vstack([sq[k] + (sq[(k + 1) % 4] - sq[k]) * t for k in range(4)])
+    return min(np.hypot(*(a + np.clip(((q - a) * ab).sum(1) / L, 0, 1)[:, None] * ab - q).T).min() for q in pts)
+
+
+def _square(cx, cy, s=UBEND_PAD):
+    h = s / 2
+    return np.array([(cx - h, cy - h), (cx + h, cy - h), (cx + h, cy + h), (cx - h, cy + h)])
+
+
+def ubend_pads(lib):
+    """{cell: [polygon in DBU]}: two UBEND_PAD squares per U bend, and a report per bend."""
+    out, report = {}, []
+    for name, c in lib.cells.items():
+        P = [np.array(p) / 1000 for l, d, p in c.polygons if (l, d) == SRC_LAYER]
+        # the electrode inside each U: a ~264 x 170 um rounded shape
+        for E in [p for p in P if 250 < np.ptp(p[:, 0]) < 280 and 160 < np.ptp(p[:, 1]) < 180]:
+            yc, sd = E[:, 1].mean(), (1 if E[:, 0].mean() > 0 else -1)
+            xs = np.linspace(E[:, 0].min() + UBEND_PAD / 2, E[:, 0].max() - UBEND_PAD / 2, 121)
+            xi = max(xs, key=lambda x: _clearance(_square(x, yc), E)
+                     if MPath(E).contains_points(_square(x, yc)).all() else -1)
+            rails = [p for p in P if np.ptp(p[:, 0]) > 300 and np.ptp(p[:, 1]) < 300 and abs(p[:, 1].mean() - yc) < 5]
+            rx = max(p[:, 0].max() for p in rails) if sd > 0 else min(p[:, 0].min() for p in rails)
+            B = max([p for p in P if np.ptp(p[:, 1]) > 500 and MPath(p).contains_point((rx + sd * 20, yc))],
+                    key=lambda p: np.ptp(p[:, 1]))
+            x = rx + sd * 20
+            while MPath(B).contains_point((x, yc)):
+                x += sd * 0.5
+            xo = (rx + x - sd * 0.5) / 2
+            sqi, sqo = _square(xi, yc), _square(xo, yc)
+            assert MPath(E).contains_points(sqi).all() and MPath(B).contains_points(sqo).all()
+            report.append(dict(cell=name, y=round(yc, 3), inner_x=round(float(xi), 3), outer_x=round(xo, 3),
+                               inner_clearance=round(_clearance(sqi, E), 1),
+                               outer_clearance=round(min([_clearance(sqo, B)] + [_clearance(sqo, r) for r in rails]), 1)))
+            out.setdefault(name, []).extend([[(int(round(u * 1000)), int(round(v * 1000))) for u, v in q] for q in (sqi, sqo)])
+    return out, report
 
 
 def insert_boundaries(data, cell, polys):
@@ -54,9 +103,15 @@ def insert_boundaries(data, cell, polys):
 if __name__ == '__main__':
     src, dst = sys.argv[1:3] if len(sys.argv) > 2 else (
         ROOT / 'gds' / '2608_harq_duv_single_pad.gds', ROOT / 'gds' / '2608_harq_duv_single_pad_pad_opening.gds')
-    pads = square_pads(Library.read(str(src)))
+    lib = Library.read(str(src))
+    pads = square_pads(lib)
+    ub, report = ubend_pads(lib)
     data = open(src, 'rb').read()
-    for cell, polys in pads.items():
-        data = insert_boundaries(data, cell, polys)
-        print('%s: %d pads copied to layer %d/%d' % (cell, len(polys), *NEW_LAYER))
+    for cell in sorted(set(pads) | set(ub)):
+        data = insert_boundaries(data, cell, pads.get(cell, []) + ub.get(cell, []))
+        print('%s: %d launch pads + %d U-bend pads (%d bends) on layer %d/%d'
+              % (cell, len(pads.get(cell, [])), len(ub.get(cell, [])), len(ub.get(cell, [])) // 2, *NEW_LAYER))
+    for r in report:
+        print('  U bend y=%8.1f: pads at x=%8.1f / %8.1f, clearance %.1f / %.1f um'
+              % (r['y'], r['inner_x'], r['outer_x'], r['inner_clearance'], r['outer_clearance']))
     open(dst, 'wb').write(data)
