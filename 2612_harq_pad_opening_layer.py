@@ -1,7 +1,7 @@
 """Pad-opening / extra-deposition layer for the 2608 HARQ single-pad layout: the square launch pads
 (350 x 350 um metal1 squares) shrunk by LAUNCH_PAD_INSET per side, plus a UBEND_PAD square on both grounds at every
 waveguide U bend: one on the electrode inside the U, one on the ground block just outside it,
-centred between the outermost U rail and the block edge. Writes a copy of the GDS with only those
+centred between the outermost U rail and the block edge. Also adds GROUND_LINES on metal1. Writes a copy of the GDS with only those
 BOUNDARY records inserted (every other byte unchanged).
 
 usage (from the Cading root):
@@ -24,6 +24,10 @@ PAD_SIZE = 350.0                             # um, square launch pad side (metal
 LAUNCH_PAD_INSET = 25.0                      # um per side: opening on the launch pads = 300 x 300 um
 TOL = 0.01                                   # um
 UBEND_PAD = 100.0                            # um, bond pads at the U bends
+# metal1 ground lines: (y, x0, x1) in um, 80 um wide, from the electrode inside a U bend on one side to
+# the ground block on the other (each end overlaps 20 um; nothing else in between)
+GROUND_LINES = [(-600.0, -2960.0, 3080.0), (600.0, -3080.0, 2960.0)]
+GROUND_LINE_WIDTH = 80.0
 
 
 def square_pads(lib):
@@ -83,7 +87,7 @@ def ubend_pads(lib):
     return out, report
 
 
-def insert_boundaries(data, cell, polys):
+def insert_boundaries(data, cell, polys, layer=NEW_LAYER):
     i, cur = 0, None
     while i < len(data):
         ln, rt, dt = struct.unpack('>HBB', data[i:i + 4])
@@ -96,8 +100,8 @@ def insert_boundaries(data, cell, polys):
     for p in polys:
         pts = list(p) + ([p[0]] if p[0] != p[-1] else [])
         recs += struct.pack('>HBB', 4, 0x08, 0x00)
-        recs += struct.pack('>HBBh', 6, 0x0D, 0x02, NEW_LAYER[0])
-        recs += struct.pack('>HBBh', 6, 0x0E, 0x02, NEW_LAYER[1])
+        recs += struct.pack('>HBBh', 6, 0x0D, 0x02, layer[0])
+        recs += struct.pack('>HBBh', 6, 0x0E, 0x02, layer[1])
         recs += struct.pack('>HBB', 4 + 8 * len(pts), 0x10, 0x03) + struct.pack('>%di' % (2 * len(pts)), *[v for q in pts for v in q])
         recs += struct.pack('>HBB', 4, 0x11, 0x00)
     return data[:i] + bytes(recs) + data[i:]
@@ -114,6 +118,11 @@ if __name__ == '__main__':
         data = insert_boundaries(data, cell, pads.get(cell, []) + ub.get(cell, []))
         print('%s: %d launch pads + %d U-bend pads (%d bends) on layer %d/%d'
               % (cell, len(pads.get(cell, [])), len(ub.get(cell, [])), len(ub.get(cell, [])) // 2, *NEW_LAYER))
+    h = GROUND_LINE_WIDTH / 2
+    lines = [[(int(round(x * 1000)), int(round(v * 1000))) for x, v in ((x0, y - h), (x1, y - h), (x1, y + h), (x0, y + h))]
+             for y, x0, x1 in GROUND_LINES]
+    data = insert_boundaries(data, 'Unnamed_7589', lines, SRC_LAYER)
+    print('Unnamed_7589: %d ground lines on layer %d/%d' % (len(lines), *SRC_LAYER))
     for r in report:
         print('  U bend y=%8.1f: pads at x=%8.1f / %8.1f, clearance %.1f / %.1f um'
               % (r['y'], r['inner_x'], r['outer_x'], r['inner_clearance'], r['outer_clearance']))
