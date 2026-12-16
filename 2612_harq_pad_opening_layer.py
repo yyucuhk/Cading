@@ -26,7 +26,8 @@ TOL = 0.01                                   # um
 UBEND_PAD = 100.0                            # um, bond pads at the U bends
 # ground lines on NEW_LAYER (with the pad openings): (y, x0, x1) in um, 80 um wide, from the electrode inside a U bend on one side to
 # the ground block on the other (each end overlaps 20 um; nothing else in between)
-GROUND_LINES = [(-600.0, -2960.0, 3080.0), (600.0, -3080.0, 2960.0)]
+GROUND_LINES = [(-600.0, -2960.0, 3080.0), (600.0, -3080.0, 2960.0),
+                (-800.0, -3080.0, 2960.0), (800.0, -2960.0, 3080.0)]
 GROUND_LINE_WIDTH = 80.0
 
 
