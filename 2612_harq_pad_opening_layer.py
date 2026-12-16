@@ -1,7 +1,8 @@
 """Pad-opening / extra-deposition layer for the 2608 HARQ single-pad layout: the square launch pads
 (350 x 350 um metal1 squares) shrunk by LAUNCH_PAD_INSET per side, plus a UBEND_PAD square on both grounds at every
 waveguide U bend: one on the electrode inside the U, one on the ground block just outside it,
-centred between the outermost U rail and the block edge. Also adds GROUND_LINES on the same layer. Writes a copy of the GDS with only those
+centred between the outermost U rail and the block edge. Also adds GROUND_LINES on the same layer and a
+copy of the whole device COPY_SHIFT_Y up. Writes a copy of the GDS with only those
 BOUNDARY records inserted (every other byte unchanged).
 
 usage (from the Cading root):
@@ -24,11 +25,15 @@ PAD_SIZE = 350.0                             # um, square launch pad side (metal
 LAUNCH_PAD_INSET = 25.0                      # um per side: opening on the launch pads = 300 x 300 um
 TOL = 0.01                                   # um
 UBEND_PAD = 100.0                            # um, bond pads at the U bends
-# ground lines on NEW_LAYER (with the pad openings): (y, x0, x1) in um, 80 um wide, from the electrode inside a U bend on one side to
-# the ground block on the other (>= 20 um into the electrode, >= 50 um into the block; nothing else in between)
-GROUND_LINES = [(-600.0, -2960.0, 3130.0), (600.0, -3130.0, 2960.0),
-                (-800.0, -3130.0, 2960.0), (800.0, -2960.0, 3130.0)]
-GROUND_LINE_WIDTH = 80.0
+# ground lines on NEW_LAYER (with the pad openings): (y, x0, x1, width) in um, from the electrode inside a
+# U bend on one side to the ground block on the other (>= 15 um into the metal at both ends over the full
+# width; nothing else in between). The +1170 line is 60 um wide so its block end stays below the block's
+# top edge (y = 1200).
+GROUND_LINES = [(-600.0, -2960.0, 3130.0, 80.0), (600.0, -3130.0, 2960.0, 80.0),
+                (-1200.0, -3130.0, 2960.0, 80.0), (1170.0, -3000.0, 3130.0, 60.0)]
+# a second copy of the whole device cell, shifted in y (um), placed next to the first in PARENT
+COPY_PARENT, COPY_CHILD = '2608_harq', 'S500_Qe10000__layer=metal1__width=10000__height=3500'
+COPY_SHIFT_Y = 5000.0
 
 
 def square_pads(lib):
@@ -88,15 +93,29 @@ def ubend_pads(lib):
     return out, report
 
 
-def insert_boundaries(data, cell, polys, layer=NEW_LAYER):
+def _endstr(data, cell):
     i, cur = 0, None
     while i < len(data):
         ln, rt, dt = struct.unpack('>HBB', data[i:i + 4])
         if rt == 0x06:
             cur = data[i + 4:i + ln].rstrip(b'\x00').decode()
         if rt == 0x07 and cur == cell:
-            break
+            return i
         i += ln
+    raise KeyError(cell)
+
+
+def insert_sref(data, parent, child, x, y):
+    i = _endstr(data, parent)
+    name = child.encode() + (b'\x00' if len(child) % 2 else b'')
+    rec = (struct.pack('>HBB', 4, 0x0A, 0x00) + struct.pack('>HBB', 4 + len(name), 0x12, 0x06) + name
+           + struct.pack('>HBBii', 12, 0x10, 0x03, int(round(x * 1000)), int(round(y * 1000)))
+           + struct.pack('>HBB', 4, 0x11, 0x00))
+    return data[:i] + rec + data[i:]
+
+
+def insert_boundaries(data, cell, polys, layer=NEW_LAYER):
+    i = _endstr(data, cell)
     recs = bytearray()
     for p in polys:
         pts = list(p) + ([p[0]] if p[0] != p[-1] else [])
@@ -119,11 +138,14 @@ if __name__ == '__main__':
         data = insert_boundaries(data, cell, pads.get(cell, []) + ub.get(cell, []))
         print('%s: %d launch pads + %d U-bend pads (%d bends) on layer %d/%d'
               % (cell, len(pads.get(cell, [])), len(ub.get(cell, [])), len(ub.get(cell, [])) // 2, *NEW_LAYER))
-    h = GROUND_LINE_WIDTH / 2
-    lines = [[(int(round(x * 1000)), int(round(v * 1000))) for x, v in ((x0, y - h), (x1, y - h), (x1, y + h), (x0, y + h))]
-             for y, x0, x1 in GROUND_LINES]
+    lines = [[(int(round(x * 1000)), int(round(v * 1000))) for x, v in ((x0, y - w / 2), (x1, y - w / 2), (x1, y + w / 2), (x0, y + w / 2))]
+             for y, x0, x1, w in GROUND_LINES]
     data = insert_boundaries(data, 'Unnamed_7589', lines)
     print('Unnamed_7589: %d ground lines on layer %d/%d' % (len(lines), *NEW_LAYER))
+    ref = next(r for r in lib.cells[COPY_PARENT].refs if r['name'] == COPY_CHILD)
+    cx, cy = ref['xy'][0] / 1000, ref['xy'][1] / 1000 + COPY_SHIFT_Y
+    data = insert_sref(data, COPY_PARENT, COPY_CHILD, cx, cy)
+    print('%s: copy of %s at (%g, %g) um' % (COPY_PARENT, COPY_CHILD, cx, cy))
     for r in report:
         print('  U bend y=%8.1f: pads at x=%8.1f / %8.1f, clearance %.1f / %.1f um'
               % (r['y'], r['inner_x'], r['outer_x'], r['inner_clearance'], r['outer_clearance']))
